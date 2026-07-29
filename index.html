@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英语学习工作台 | IELTS Reading Hub</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --sidebar-w: 260px;
+  --c-bg: #f0f2f5;
+  --c-card: #ffffff;
+  --c-sidebar: #1e2a3a;
+  --c-sidebar-hover: #2d3e50;
+  --c-sidebar-active: #3d5a80;
+  --c-sidebar-text: #a0aec0;
+  --c-sidebar-text-active: #ffffff;
+  --c-primary: #3d6fb5;
+  --c-primary-light: #e8f0fe;
+  --c-accent: #e8833a;
+  --c-accent-light: #fff4e6;
+  --c-success: #2d9e6e;
+  --c-success-light: #e6f7ef;
+  --c-text: #2c3e50;
+  --c-text-light: #6c7a89;
+  --c-border: #e0e4e8;
+  --c-vocab-bg: #fff4e6;
+  --c-vocab-text: #c4691b;
+  --c-vocab-border: #f0c080;
+  --c-reading-bg: #dbeafe;
+  --c-zh-bg: #faf8f5;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.15);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  background: var(--c-bg);
+  color: var(--c-text);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+/* Sidebar */
+#sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--c-sidebar);
+  display: flex; flex-direction: column;
+  z-index: 100;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.sidebar-header { padding: 28px 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.sidebar-header .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.sidebar-header .logo-icon { font-size: 28px; }
+.sidebar-header h1 { font-size: 20px; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+.sidebar-header .subtitle { font-size: 12px; color: var(--c-sidebar-text); padding-left: 38px; }
+.sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+.nav-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; border-radius: var(--radius-sm);
+  color: var(--c-sidebar-text); font-size: 15px; font-weight: 500;
+  transition: all var(--transition); margin-bottom: 4px;
+  cursor: pointer; user-select: none;
+}
+.nav-item:hover { background: var(--c-sidebar-hover); color: #d0dce6; }
+.nav-item.active { background: var(--c-sidebar-active); color: var(--c-sidebar-text-active); }
+.nav-icon { font-size: 20px; width: 24px; text-align: center; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto; background: var(--c-accent); color: #fff;
+  font-size: 11px; font-weight: 700; padding: 2px 8px;
+  border-radius: 20px; min-width: 24px; text-align: center;
+}
+.sidebar-footer { padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.08); }
+.progress-ring-wrap { display: flex; align-items: center; gap: 14px; }
+.progress-ring { width: 48px; height: 48px; flex-shrink: 0; }
+.progress-ring circle { fill: none; stroke-width: 4; }
+.progress-ring .bg { stroke: rgba(255,255,255,0.12); }
+.progress-ring .fg { stroke: var(--c-success); stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+.progress-info p { font-size: 12px; color: var(--c-sidebar-text); line-height: 1.4; }
+.progress-info .pct { font-size: 18px; font-weight: 700; color: #fff; }
+.sidebar-streak {
+  margin-top: 16px; padding: 12px 16px;
+  background: rgba(255,255,255,0.05); border-radius: var(--radius-sm);
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--c-sidebar-text);
+}
+.sidebar-streak .flame { font-size: 16px; }
+
+/* Overlay */
+#overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  z-index: 99; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+#overlay.show { opacity: 1; pointer-events: auto; }
+
+/* Mobile Header */
+.mobile-header {
+  display: none; position: sticky; top: 0; z-index: 50;
+  background: var(--c-sidebar); padding: 0 16px; height: 56px;
+  align-items: center; gap: 14px; box-shadow: var(--shadow-sm);
+}
+#menu-toggle {
+  font-size: 22px; color: #fff; width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px; transition: background var(--transition);
+}
+#menu-toggle:active { background: rgba(255,255,255,0.15); }
+.mobile-header .m-title { color: #fff; font-size: 17px; font-weight: 600; }
+.mobile-header .m-date { color: var(--c-sidebar-text); font-size: 12px; margin-left: auto; }
+
+/* Main Content */
+#main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; }
+.page-header { padding: 32px 40px 20px; }
+.page-header .ph-row {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+}
+.page-title { font-size: 26px; font-weight: 800; color: var(--c-text); }
+.page-subtitle { font-size: 14px; color: var(--c-text-light); margin-top: 6px; }
+.date-chip {
+  background: var(--c-primary-light); color: var(--c-primary);
+  font-size: 13px; font-weight: 600; padding: 8px 16px;
+  border-radius: 20px; white-space: nowrap;
+}
+.content-wrap {
+  padding: 0 40px 48px; max-width: 860px;
+  margin: 0 auto; width: 100%; flex: 1;
+}
+
+/* Pages */
+.page { display: none; animation: fadeIn 0.35s ease; }
+.page.active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Vocabulary Page */
+.vocab-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.vocab-count { font-size: 15px; color: var(--c-text-light); }
+.vocab-count strong { color: var(--c-text); font-size: 18px; }
+.vocab-actions { display: flex; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 18px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 600; transition: all var(--transition); white-space: nowrap;
+}
+.btn-primary { background: var(--c-primary); color: #fff; }
+.btn-primary:hover { background: #3260a0; transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn-primary:active { transform: translateY(0); }
+.btn-ghost { background: var(--c-card); color: var(--c-text); border: 1px solid var(--c-border); }
+.btn-ghost:hover { border-color: var(--c-primary); color: var(--c-primary); }
+.btn-sm { padding: 8px 14px; font-size: 13px; }
+.vocab-progress-bar {
+  height: 8px; background: var(--c-border); border-radius: 20px;
+  overflow: hidden; margin-bottom: 24px;
+}
+.vocab-progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--c-success), #4ec09a);
+  border-radius: 20px; transition: width 0.5s ease; width: 0%;
+}
+.vocab-list { display: flex; flex-direction: column; gap: 14px; }
+.vocab-card {
+  background: var(--c-card); border-radius: var(--radius);
+  padding: 20px 24px; box-shadow: var(--shadow-sm);
+  border: 2px solid transparent; transition: all var(--transition); position: relative;
+}
+.vocab-card.learned { border-color: var(--c-success); background: var(--c-success-light); }
+.vocab-card-head { display: flex; align-items: flex-start; gap: 14px; }
+.vocab-word-main { flex: 1; min-width: 0; }
+.vocab-word { font-size: 22px; font-weight: 700; color: var(--c-text); line-height: 1.3; }
+.vocab-phonetic { font-size: 14px; color: var(--c-text-light); margin-top: 2px; }
+.vocab-pos {
+  display: inline-block; background: var(--c-primary-light); color: var(--c-primary);
+  font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 20px; margin-top: 6px;
+}
+.speak-btn {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: var(--c-primary-light); display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0; transition: all var(--transition);
+}
+.speak-btn:hover { background: var(--c-primary); transform: scale(1.08); }
+.speak-btn:active { transform: scale(0.95); }
+.speak-btn.speaking { animation: pulse 0.6s ease infinite; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+.vocab-meaning { font-size: 16px; color: var(--c-text); margin-top: 12px; font-weight: 500; }
+.vocab-example-wrap { margin-top: 10px; }
+.vocab-example {
+  padding: 12px 16px; background: var(--c-accent-light);
+  border-radius: var(--radius-sm); border-left: 3px solid var(--c-accent);
+  font-size: 14px; color: #6b5a4a; line-height: 1.5; font-style: italic;
+}
+.vocab-example .hl {
+  background: var(--c-vocab-bg); color: var(--c-vocab-text);
+  font-weight: 700; padding: 1px 6px; border-radius: 4px; font-style: normal;
+}
+.vocab-example-zh {
+  padding: 10px 16px; background: var(--c-zh-bg);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  font-size: 13px; color: var(--c-text-light); line-height: 1.5;
+  border-left: 3px solid #b0bec5;
+}
+.vocab-card-foot { margin-top: 14px; display: flex; justify-content: flex-end; }
+.learn-toggle {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 600;
+  border: 1.5px solid var(--c-border); background: var(--c-card); color: var(--c-text-light);
+  transition: all var(--transition);
+}
+.learn-toggle:hover { border-color: var(--c-success); color: var(--c-success); }
+.learn-toggle.active { background: var(--c-success); border-color: var(--c-success); color: #fff; }
+.vocab-complete-banner {
+  text-align: center; padding: 40px 20px; background: var(--c-success-light);
+  border-radius: var(--radius); margin-bottom: 20px; display: none;
+}
+.vocab-complete-banner.show { display: block; animation: fadeIn 0.4s ease; }
+.vocab-complete-banner .emoji { font-size: 48px; }
+.vocab-complete-banner h3 { font-size: 20px; color: var(--c-success); margin-top: 12px; }
+.vocab-complete-banner p { font-size: 14px; color: var(--c-text-light); margin-top: 8px; }
+
+/* Essay Page */
+.essay-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.genre-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--c-primary); color: #fff; font-size: 12px; font-weight: 600;
+  padding: 4px 14px; border-radius: 20px;
+}
+.essay-stats { font-size: 13px; color: var(--c-text-light); display: flex; gap: 16px; }
+.essay-stats span { display: flex; align-items: center; gap: 4px; }
+
+/* Audio Player */
+.audio-player {
+  background: var(--c-card); border-radius: var(--radius);
+  padding: 16px 20px; box-shadow: var(--shadow-sm);
+  display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.audio-play-btn {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: var(--c-primary); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; transition: all var(--transition); flex-shrink: 0;
+}
+.audio-play-btn:hover { background: #3260a0; transform: scale(1.05); }
+.audio-play-btn:active { transform: scale(0.95); }
+.audio-play-btn.playing { background: var(--c-accent); }
+.audio-info { flex: 1; min-width: 0; }
+.audio-status { font-size: 13px; color: var(--c-text-light); }
+.audio-status strong { color: var(--c-primary); }
+.audio-progress-bar {
+  height: 4px; background: var(--c-border); border-radius: 2px;
+  overflow: hidden; margin-top: 6px;
+}
+.audio-progress-fill {
+  height: 100%; background: var(--c-primary); border-radius: 2px;
+  transition: width 0.3s ease; width: 0%;
+}
+.speed-control {
+  display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+.speed-label { font-size: 12px; color: var(--c-text-light); white-space: nowrap; }
+.speed-btns { display: flex; gap: 4px; }
+.speed-btn {
+  padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  background: var(--c-bg); color: var(--c-text-light);
+  transition: all var(--transition); white-space: nowrap;
+}
+.speed-btn.active { background: var(--c-primary); color: #fff; }
+.speed-btn:hover:not(.active) { background: var(--c-primary-light); color: var(--c-primary); }
+
+/* Essay Slider (swipe between English and Chinese) */
+.essay-slider-wrap { position: relative; overflow: hidden; }
+.essay-tabs {
+  display: flex; gap: 0; margin-bottom: 12px;
+  background: var(--c-bg); border-radius: var(--radius-sm); padding: 4px;
+}
+.essay-tab {
+  flex: 1; padding: 10px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 600; color: var(--c-text-light);
+  text-align: center; cursor: pointer; transition: all var(--transition);
+}
+.essay-tab.active { background: var(--c-card); color: var(--c-text); box-shadow: var(--shadow-sm); }
+.essay-slider {
+  display: flex; transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  touch-action: pan-y;
+}
+.essay-panel { width: 100%; flex-shrink: 0; }
+.essay-card {
+  background: var(--c-card); border-radius: var(--radius);
+  padding: 36px 40px; box-shadow: var(--shadow-sm); margin-bottom: 24px;
+}
+.essay-title { font-size: 24px; font-weight: 800; color: var(--c-text); margin-bottom: 6px; line-height: 1.3; }
+.essay-author { font-size: 13px; color: var(--c-text-light); margin-bottom: 24px; }
+.essay-divider { height: 1px; background: var(--c-border); margin: 0 0 24px; }
+
+.essay-body {
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 17px; line-height: 1.85; color: #3a3a3a;
+}
+.essay-body p { margin-bottom: 18px; text-indent: 2em; }
+.essay-body p:last-child { margin-bottom: 0; }
+.essay-body .vocab-word {
+  background: var(--c-vocab-bg); color: var(--c-vocab-text);
+  font-weight: 600; padding: 1px 5px; border-radius: 4px;
+  cursor: pointer; transition: all var(--transition);
+  border-bottom: 2px solid var(--c-vocab-border);
+  font-family: Georgia, "Times New Roman", serif;
+}
+.essay-body .vocab-word:hover { background: var(--c-accent); color: #fff; border-color: var(--c-accent); }
+.essay-body .essay-sentence { display: inline; transition: background 0.2s ease; }
+.essay-body .essay-sentence.reading {
+  background: var(--c-reading-bg); border-radius: 3px;
+  outline: 2px solid var(--c-primary); outline-offset: 1px;
+}
+
+/* Chinese translation panel */
+.zh-body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 16px; line-height: 1.8; color: var(--c-text);
+}
+.zh-body p { margin-bottom: 18px; text-indent: 2em; }
+.zh-body p:last-child { margin-bottom: 0; }
+.zh-body .zh-vocab-hl {
+  color: var(--c-vocab-text); font-weight: 700;
+}
+
+.essay-footer-note {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 18px; background: var(--c-primary-light);
+  border-radius: var(--radius-sm); font-size: 13px;
+  color: var(--c-primary); margin-bottom: 20px;
+}
+.swipe-hint {
+  display: flex; align-items: center; gap: 8px;
+  padding: 14px 18px; background: var(--c-bg);
+  border-radius: var(--radius-sm); font-size: 13px;
+  color: var(--c-text-light); margin-bottom: 20px;
+}
+
+/* Word Popup */
+#word-popup {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  z-index: 200; display: none; align-items: flex-end; justify-content: center;
+}
+#word-popup.show { display: flex; animation: fadeIn 0.2s ease; }
+.popup-card {
+  background: var(--c-card); border-radius: 20px 20px 0 0;
+  padding: 28px 24px 32px; width: 100%; max-width: 480px;
+  box-shadow: 0 -4px 24px rgba(0,0,0,0.2);
+  animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.popup-grabber { width: 40px; height: 4px; background: var(--c-border); border-radius: 4px; margin: 0 auto 20px; }
+.popup-word { font-size: 26px; font-weight: 800; color: var(--c-text); }
+.popup-phonetic { font-size: 16px; color: var(--c-text-light); margin-top: 2px; }
+.popup-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.popup-pos {
+  background: var(--c-primary-light); color: var(--c-primary);
+  font-size: 13px; font-weight: 600; padding: 3px 12px; border-radius: 20px;
+}
+.popup-speak {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--c-primary-light); display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: var(--c-primary); transition: all var(--transition);
+}
+.popup-speak:hover { background: var(--c-primary); color: #fff; }
+.popup-meaning {
+  font-size: 17px; color: var(--c-text); margin-top: 16px; font-weight: 500;
+  padding: 12px 16px; background: var(--c-bg); border-radius: var(--radius-sm);
+}
+.popup-close {
+  margin-top: 20px; width: 100%; padding: 14px;
+  background: var(--c-text); color: #fff; border-radius: var(--radius-sm);
+  font-size: 15px; font-weight: 600; transition: background var(--transition);
+}
+.popup-close:hover { background: #1a2535; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  :root { --sidebar-w: 280px; }
+  #sidebar { transform: translateX(-100%); box-shadow: var(--shadow-lg); }
+  #sidebar.open { transform: translateX(0); }
+  .mobile-header { display: flex; }
+  #main { margin-left: 0; }
+  .page-header { padding: 20px 18px 14px; }
+  .page-title { font-size: 22px; }
+  .content-wrap { padding: 0 18px 40px; }
+  .essay-card { padding: 24px 20px; }
+  .essay-title { font-size: 20px; }
+  .essay-body { font-size: 16px; line-height: 1.8; }
+  .vocab-word { font-size: 20px; }
+  .vocab-card { padding: 16px 18px; }
+  .btn { padding: 8px 14px; font-size: 13px; }
+  .audio-player { padding: 12px 16px; gap: 10px; }
+  .audio-play-btn { width: 40px; height: 40px; font-size: 18px; }
+  .speed-btn { padding: 4px 8px; font-size: 11px; }
+  .zh-body { font-size: 15px; }
+}
+@media (min-width: 769px) { #overlay { display: none !important; } }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 10px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); }
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo"><span class="logo-icon">📘</span><h1>IELTS Hub</h1></div>
+    <div class="subtitle">雅思阅读 · 词汇学习工作台</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" data-page="vocabulary">
+      <span class="nav-icon">📚</span><span>今日词汇</span>
+      <span class="nav-badge" id="nav-vocab-count">0</span>
+    </div>
+    <div class="nav-item" data-page="essay">
+      <span class="nav-icon">📖</span><span>IELTS 阅读</span>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="progress-ring-wrap">
+      <svg class="progress-ring" viewBox="0 0 48 48">
+        <circle class="bg" cx="24" cy="24" r="20"></circle>
+        <circle class="fg" cx="24" cy="24" r="20" id="progress-circle"
+          stroke-dasharray="125.66" stroke-dashoffset="125.66" transform="rotate(-90 24 24)"></circle>
+      </svg>
+      <div class="progress-info">
+        <div class="pct" id="progress-pct">0%</div>
+        <p id="progress-detail">0 / 0 已掌握</p>
+      </div>
+    </div>
+    <div class="sidebar-streak"><span class="flame">🔥</span><span>连续学习 <strong id="streak-days">0</strong> 天</span></div>
+  </div>
+</aside>
+
+<div id="overlay"></div>
+
+<main id="main">
+  <header class="mobile-header">
+    <button id="menu-toggle" aria-label="菜单">☰</button>
+    <span class="m-title">IELTS Hub</span>
+    <span class="m-date" id="m-date"></span>
+  </header>
+  <div class="page-header">
+    <div class="ph-row">
+      <div>
+        <div class="page-title" id="page-title">今日词汇</div>
+        <div class="page-subtitle" id="page-subtitle">精选雅思学术高频词汇</div>
+      </div>
+      <div class="date-chip" id="date-chip"></div>
+    </div>
+  </div>
+  <div class="content-wrap">
+
+    <div id="page-vocabulary" class="page active">
+      <div class="vocab-complete-banner" id="complete-banner">
+        <div class="emoji">🎉</div>
+        <h3>太棒了！今日词汇已全部掌握</h3>
+        <p>去「IELTS 阅读」看看这些词在文章中的用法吧</p>
+      </div>
+      <div class="vocab-toolbar">
+        <div class="vocab-count">今日精选 <strong id="total-count">0</strong> 个雅思词汇</div>
+        <div class="vocab-actions">
+          <button class="btn btn-ghost btn-sm" id="mark-all-btn">全部标记已掌握</button>
+          <button class="btn btn-primary btn-sm" id="change-set-btn">🔄 换一组</button>
+        </div>
+      </div>
+      <div class="vocab-progress-bar"><div class="vocab-progress-fill" id="vocab-progress-fill"></div></div>
+      <div class="vocab-list" id="vocab-list"></div>
+    </div>
+
+    <div id="page-essay" class="page">
+      <div class="essay-meta">
+        <span class="genre-badge" id="essay-genre">📖 Heritage</span>
+        <div class="essay-stats">
+          <span id="essay-wordcount">📊 0 words</span>
+          <span id="essay-readtime">⏱ ~0 min</span>
+        </div>
+      </div>
+      <!-- Audio Player -->
+      <div class="audio-player" id="audio-player">
+        <button class="audio-play-btn" id="audio-play-btn">▶</button>
+        <div class="audio-info">
+          <div class="audio-status" id="audio-status">点击播放全文朗读</div>
+          <div class="audio-progress-bar"><div class="audio-progress-fill" id="audio-progress-fill"></div></div>
+        </div>
+        <div class="speed-control">
+          <span class="speed-label">速度</span>
+          <div class="speed-btns" id="speed-btns">
+            <button class="speed-btn" data-speed="0.5">0.5x</button>
+            <button class="speed-btn" data-speed="0.75">0.75x</button>
+            <button class="speed-btn active" data-speed="1">1x</button>
+            <button class="speed-btn" data-speed="1.25">1.25x</button>
+            <button class="speed-btn" data-speed="1.5">1.5x</button>
+          </div>
+        </div>
+      </div>
+      <!-- Tab Switcher -->
+      <div class="essay-tabs" id="essay-tabs">
+        <div class="essay-tab active" data-panel="en">English</div>
+        <div class="essay-tab" data-panel="zh">译文</div>
+      </div>
+      <!-- Swipe Slider -->
+      <div class="essay-slider-wrap" id="essay-slider-wrap">
+        <div class="essay-slider" id="essay-slider">
+          <div class="essay-panel" id="panel-en">
+            <div class="essay-card">
+              <div class="essay-title" id="essay-title"></div>
+              <div class="essay-author" id="essay-author"></div>
+              <div class="essay-divider"></div>
+              <div class="essay-body" id="essay-body"></div>
+            </div>
+          </div>
+          <div class="essay-panel" id="panel-zh">
+            <div class="essay-card">
+              <div class="essay-title" id="essay-title-zh"></div>
+              <div class="essay-author">— 中文译文</div>
+              <div class="essay-divider"></div>
+              <div class="zh-body" id="essay-body-zh"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="swipe-hint">👉 左右滑动或点击上方标签切换英文 / 译文</div>
+      <div class="essay-footer-note"><span>💡</span><span>点击文中<strong>高亮词汇</strong>可查看释义和发音</span></div>
+    </div>
+
+  </div>
+</main>
+
+<div id="word-popup">
+  <div class="popup-card">
+    <div class="popup-grabber"></div>
+    <div class="popup-word" id="popup-word"></div>
+    <div class="popup-phonetic" id="popup-phonetic"></div>
+    <div class="popup-row">
+      <span class="popup-pos" id="popup-pos"></span>
+      <button class="popup-speak" id="popup-speak">🔊</button>
+    </div>
+    <div class="popup-meaning" id="popup-meaning"></div>
+    <button class="popup-close" id="popup-close">收起</button>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   DATA — IELTS-style essays (~750 words each) with Chinese translations
+   ================================================================ */
+const essays = [
+  {
+    id: 1,
+    title: "The Vanishing Beacons: Maritime Heritage in the Modern Era",
+    titleZh: "消逝的灯塔：现代时代的航海遗产",
+    genre: "Heritage & Technology",
+    genreIcon: "🌊",
+    author: "— IELTS Academic Reading Practice",
+    vocabulary: [
+      { word: "abandoned",   forms: ["abandoned"],   phonetic: "/əˈbændənd/",  pos: "adj.",  meaning: "被遗弃的，废弃的" },
+      { word: "contemporary", forms: ["contemporary"], phonetic: "/kənˈtempərəri/", pos: "adj.", meaning: "当代的，同时代的" },
+      { word: "diminish",    forms: ["diminish","diminished","diminishing"], phonetic: "/dɪˈmɪnɪʃ/", pos: "v.", meaning: "减少，减弱" },
+      { word: "endeavor",    forms: ["endeavour","endeavor","endeavours"], phonetic: "/ɪnˈdevər/", pos: "n./v.", meaning: "努力，尽力" },
+      { word: "heritage",    forms: ["heritage"],     phonetic: "/ˈherɪtɪdʒ/",  pos: "n.",    meaning: "遗产，传统" },
+      { word: "illuminate",  forms: ["illuminate","illuminated","illuminating","illumination"], phonetic: "/ɪˈluːmɪneɪt/", pos: "v.", meaning: "照亮，阐明" },
+      { word: "imperative",  forms: ["imperative"],   phonetic: "/ɪmˈperətɪv/", pos: "adj./n.", meaning: "紧迫的，必要的" },
+      { word: "infrastructure", forms: ["infrastructure"], phonetic: "/ˈɪnfrəstrʌktʃər/", pos: "n.", meaning: "基础设施" },
+      { word: "intricate",   forms: ["intricate"],    phonetic: "/ˈɪntrɪkət/",  pos: "adj.",  meaning: "错综复杂的" },
+      { word: "legacy",      forms: ["legacy"],       phonetic: "/ˈleɡəsi/",    pos: "n.",    meaning: "遗产，遗留" },
+      { word: "magnificent", forms: ["magnificent"],   phonetic: "/mæɡˈnɪfɪsnt/",pos: "adj.",  meaning: "壮丽的，宏伟的" },
+      { word: "profound",    forms: ["profound"],     phonetic: "/prəˈfaʊnd/",  pos: "adj.",  meaning: "深刻的，深远的" },
+      { word: "relentless",  forms: ["relentless"],   phonetic: "/rɪˈlentləs/", pos: "adj.",  meaning: "不懈的，持续的" },
+      { word: "transform",   forms: ["transform","transformed","transforming","transformation"], phonetic: "/trænsˈfɔːm/", pos: "v.", meaning: "转变，变革" },
+    ],
+    paragraphs: [
+      "For over two centuries, lighthouses stood as sentinels along the world's most treacherous coastlines, guiding mariners safely through fog, storms, and darkness. Today, however, these iconic structures are rapidly disappearing from the maritime landscape. As GPS systems and automated navigation become ubiquitous, the traditional lighthouse has been rendered largely obsolete, and many have been abandoned to the elements. The question of what to do with these historic buildings has become a matter of contemporary significance, raising complex issues of heritage preservation, economic viability, and public access.",
+      "The automation of lighthouses began in earnest during the latter half of the twentieth century. Advances in solar power, LED technology, and remote monitoring systems meant that a keeper was no longer necessary to maintain the light. One by one, lighthouse stations were decommissioned, their keepers retired, and their buildings left to the relentless assault of wind and salt. For many coastal communities, the loss of the lighthouse keeper represented something more than mere technological progress; it was the end of a way of life that had endured for generations.",
+      "The intricate mechanisms of these early lighthouses — the clockwork lenses, the weight-driven rotation systems, the vaporized oil lamps — represented remarkable feats of engineering for their time. The Fresnel lens, invented in 1822 by French physicist Augustin-Jean Fresnel, was perhaps the most magnificent innovation in lighthouse technology. Its concentric rings of glass could illuminate the horizon for up to twenty nautical miles, a distance previously unimaginable. Understanding the profound impact of this technology on maritime safety requires appreciating just how dangerous coastal navigation was before its invention.",
+      "Today, preserving these structures has become an endeavour shared by governments, heritage organizations, and local communities. The challenges are considerable. Many lighthouses are located on remote, exposed headlands where maintenance costs are imperative and substantial. The infrastructure required to make them accessible to visitors — roads, parking, facilities — is often nonexistent. And yet, the legacy of these buildings is such that communities have proven reluctant to let them disappear entirely.",
+      "In several countries, creative solutions have emerged. In Scotland, the Northern Lighthouse Board has partnered with private leaseholders to convert disused lighthouse buildings into holiday accommodations. In the United States, the Coast Guard's Lighthouse Preservation Act has facilitated the transfer of historic lighthouses to local historical societies at no cost. These groups then undertake to preserve the structures and open them to the public. Such initiatives represent a transformation of purpose — from active navigation aids to educational and cultural resources — without sacrificing the buildings' historical integrity.",
+      "The economic arguments for preservation are compelling. Studies have shown that heritage tourism associated with lighthouses can generate significant revenue for rural coastal areas. Visitors are drawn not only by the architecture but by the stories: shipwrecks averted, keepers' families isolated for months, and the romance of a solitary light piercing the storm. These narratives, while sometimes embellished, reflect a genuine human connection to these structures that transcends their practical function.",
+      "However, preservation is not without its critics. Some argue that resources would be better spent on contemporary maritime safety initiatives rather than maintaining buildings that no longer serve their original purpose. Others point out that making remote lighthouse sites accessible can damage fragile coastal ecosystems. These are legitimate concerns that require careful balancing of heritage values against environmental and economic realities.",
+      "What remains clear is that lighthouses occupy a unique position in our cultural imagination. They are simultaneously monuments to human ingenuity and reminders of nature's power. As their numbers diminish, the urgency of finding sustainable preservation models only increases. The lighthouse, once a beacon of safety for ships, may yet find new life as a beacon of heritage for future generations.",
+    ],
+    translation: [
+      "两个多世纪以来，灯塔一直作为哨兵矗立在世界最险恶的海岸线上，引导航海者安全穿越雾气、风暴和黑暗。然而今天，这些标志性建筑正在从航海版图上迅速消失。随着GPS系统和自动导航的普及，传统灯塔已基本过时，许多灯塔已被废弃，任由自然侵蚀。如何处置这些历史建筑已成为当代的重大议题，涉及遗产保护、经济可行性和公共准入等复杂问题。",
+      "灯塔自动化始于二十世纪后半叶。太阳能、LED技术和远程监控系统的进步意味着不再需要守塔人来维护灯光。一座座灯塔站被停用，守塔人退休，建筑任由风和盐的持续侵袭。对许多沿海社区而言，守塔人的消失不仅仅是技术进步，更是一种延续了数代人的生活方式的终结。",
+      "早期灯塔中错综复杂的机制——钟表式透镜、重力驱动旋转系统、汽化油灯——在当时代表了非凡的工程成就。1822年法国物理学家奥古斯坦-让·菲涅尔发明的菲涅尔透镜，或许是灯塔技术中最壮丽的创新。其同心环状玻璃结构可以照亮长达二十海里的地平线——这一距离此前难以想象。要理解这项技术对航海安全的深刻影响，就必须了解在它出现之前沿海航行有多么危险。",
+      "如今，保护这些建筑已成为政府、遗产组织和当地社区共同努力的事业。挑战不容小觑。许多灯塔位于偏远、暴露的海岬上，维护费用紧迫且高昂。使灯塔向游客开放所需的基础设施——道路、停车场、设施——往往根本不存在。然而，这些建筑的文化遗产意义如此重大，社区不愿让它们彻底消失。",
+      "一些国家出现了创造性的解决方案。在苏格兰，北方灯塔委员会与私人承租人合作，将废弃的灯塔建筑改造为度假住宿。在美国，海岸警卫队的灯塔保护法案促成了历史灯塔免费转让给当地历史协会。这些组织负责保存建筑并向公众开放。此类举措代表着用途的转变——从主动导航设施变为教育和文化资源——同时不牺牲建筑的历史完整性。",
+      "保护的经济论据很有说服力。研究表明，与灯塔相关的遗产旅游可以为乡村沿海地区带来可观收入。游客不仅被建筑本身吸引，更被那些故事打动：避免了的海难、守塔人家庭数月的孤寂生活，以及一盏孤独灯光穿透风暴的浪漫意象。这些叙事虽然有时被美化，却反映出人们对这些建筑的真实情感联系，超越了它们的实用功能。",
+      "然而，保护工作也有批评者。有人认为资源应更好地投入到当代航海安全项目而非维护已失去原始功能的建筑。还有人指出，让偏远灯塔址变得可达可能会破坏脆弱的沿海生态系统。这些都是合理的关切，需要谨慎平衡遗产价值与环境、经济现实。",
+      "显而易见的是，灯塔在我们的文化想象中占据着独特位置。它们既是人类创造力的纪念碑，也是自然力量的警示。随着灯塔数量减少，寻找可持续保护模式的紧迫性只会增加。灯塔——曾为船舶指引安全之光——或许将作为遗产之光为后代照亮新的道路。",
+    ],
+  },
+  {
+    id: 2,
+    title: "The Science of Flavor: How Our Brains Decode Taste and Aroma",
+    titleZh: "风味的科学：大脑如何解码味觉与嗅觉",
+    genre: "Science & Psychology",
+    genreIcon: "🧪",
+    author: "— IELTS Academic Reading Practice",
+    vocabulary: [
+      { word: "aroma",       forms: ["aroma","aromas"],    phonetic: "/əˈrəʊmə/",    pos: "n.",    meaning: "香气，香味" },
+      { word: "cognitive",   forms: ["cognitive","cognitively"], phonetic: "/ˈkɒɡnɪtɪv/", pos: "adj.", meaning: "认知的" },
+      { word: "cuisine",     forms: ["cuisine"],        phonetic: "/kwɪˈziːn/",   pos: "n.",    meaning: "烹饪，菜肴" },
+      { word: "elaborate",   forms: ["elaborate"],       phonetic: "/ɪˈlæbərət/",  pos: "adj.",  meaning: "精心制作的，详尽的" },
+      { word: "enhance",     forms: ["enhance","enhanced","enhancing"], phonetic: "/ɪnˈhɑːns/", pos: "v.", meaning: "增强，提高" },
+      { word: "evident",     forms: ["evident","evidence"], phonetic: "/ˈevɪdənt/", pos: "adj.", meaning: "明显的，有证据的" },
+      { word: "exquisite",   forms: ["exquisite"],       phonetic: "/ɪkˈskwɪzɪt/", pos: "adj.",  meaning: "精致的，极美的" },
+      { word: "fundamental", forms: ["fundamental","fundamentals"], phonetic: "/ˌfʌndəˈmentl/", pos: "adj.", meaning: "基本的，根本的" },
+      { word: "incorporate", forms: ["incorporate","incorporated","incorporating"], phonetic: "/ɪnˈkɔːpəreɪt/", pos: "v.", meaning: "包含，合并" },
+      { word: "nostalgic",   forms: ["nostalgic","nostalgia"], phonetic: "/nɒˈstældʒɪk/", pos: "adj.", meaning: "怀旧的" },
+      { word: "savor",       forms: ["savor","savored","savour"], phonetic: "/ˈseɪvər/", pos: "v.", meaning: "品味，细品" },
+      { word: "tantalize",   forms: ["tantalize","tantalizing","tantalised"], phonetic: "/ˈtæntəlaɪz/", pos: "v.", meaning: "逗弄，引诱" },
+      { word: "sensory",     forms: ["sensory"],        phonetic: "/ˈsensəri/",   pos: "adj.",  meaning: "感官的" },
+    ],
+    paragraphs: [
+      "The experience of eating is, at its most fundamental level, a sensory phenomenon. Yet the science behind why we perceive certain foods as delicious or repulsive is far more elaborate than most people assume. Research in cognitive neuroscience has revealed that what we call 'taste' is actually a multisensory integration — a complex collaboration between the tongue, the nose, the eyes, and even the ears. The aroma of a dish, for instance, contributes as much as eighty percent of what we commonly describe as its flavor, a finding that challenges the conventional assumption that taste resides primarily on the palate.",
+      "The human tongue can detect only five basic tastes: sweet, salty, sour, bitter, and umami. Everything else we experience when savoring a dish — the fragrance of herbs, the warmth of spice, the depth of roasted coffee — is mediated by the olfactory system. When we chew, volatile compounds are released from food and travel upward through the nasopharynx to the olfactory receptors. This process, known as retronasal olfaction, is what allows the aroma of a rich cuisine to tantalize the brain into anticipating pleasure before the first bite is taken.",
+      "Cultural context plays an equally significant role. Studies have demonstrated that individuals who grow up consuming particular cuisines develop enhanced sensitivity to the flavor compounds prevalent in those dishes. A person raised in Southeast Asia, for example, may perceive the exquisite balance of fish sauce, lime, and chili as deeply satisfying, while someone from Northern Europe might find the same combination overwhelming. These preferences are not merely matters of habit; they are incorporated into neural pathways during childhood, making them remarkably resistant to change in adulthood.",
+      "Memory and emotion further enhance the experience of eating. The nostalgic connection between specific foods and childhood experiences is well documented in psychological literature. The aroma of freshly baked bread, for instance, can evoke powerful emotional responses even in individuals who have not encountered it for decades. Neuroscientists attribute this phenomenon to the direct anatomical link between the olfactory bulb and the limbic system, the brain region responsible for emotion and memory. This connection explains why a particular scent can trigger a vivid recollection more effectively than any other sensory stimulus.",
+      "Recent research has also highlighted the role of visual presentation. Experimental studies have shown that the same dish, when presented with exquisite visual arrangement, is consistently rated as more flavorful than when served in a plain manner. This finding is evident in the growing emphasis on plating techniques in contemporary gastronomy. The brain, it appears, does not passively receive sensory data but actively constructs a narrative about what we eat, incorporating visual cues, expectations, and prior experiences into a unified perception of flavor.",
+      "The implications of this research extend beyond culinary appreciation. Understanding how sensory inputs are integrated could inform strategies to address malnutrition in elderly populations, whose declining olfactory function often leads to diminished appetite. It might also guide the development of enhanced flavor profiles in plant-based alternatives, helping to make sustainable food choices more appealing to consumers accustomed to traditional animal products.",
+      "Ultimately, the science of flavor reveals that eating is not a simple mechanical process but a profoundly cognitive one. Each meal is a negotiation between biology and culture, between innate preferences and learned associations. As we savor the complex interplay of taste, aroma, and memory, we are participating in one of the most intricate sensory experiences the human brain can construct. Understanding this process enriches not only our appreciation of food but our understanding of the human mind itself.",
+    ],
+    translation: [
+      "从最基本的层面来说，进食是一种感官现象。然而，我们为何认为某些食物美味或令人反感，其背后的科学远比大多数人想象的更为复杂。认知神经科学的研究揭示了我们所称的'味觉'实际上是一种多感官整合——舌头、鼻子、眼睛甚至耳朵之间的复杂协作。例如，一道菜的香气贡献了我们通常描述的风味的百分之八十——这一发现挑战了味觉主要存在于舌头上的传统假设。",
+      "人类舌头只能检测五种基本味觉：甜、咸、酸、苦和鲜。我们在品味一道菜时体验到的其他一切——香草的芬芳、香料的热度、烘焙咖啡的深度——都由嗅觉系统传递。咀嚼时，挥发性化合物从食物中释放并经鼻咽向上到达嗅觉受体。这一被称为鼻后嗅觉的过程，正是让浓郁烹饪的香气在大脑中逗弄、使人在第一口之前就期待愉悦的原因。",
+      "文化背景同样起着重要作用。研究表明，从小食用特定菜肴的人对其中常见的风味化合物发展出更强的敏感性。例如，在东南亚长大的人可能认为鱼露、青柠和辣椒的精致平衡令人深感满足，而来自北欧的人可能觉得同样的组合过于浓烈。这些偏好不仅仅是习惯问题；它们在童年时期被整合进神经通路，使其在成年后极难改变。",
+      "记忆和情感进一步增强进食体验。特定食物与童年经历之间的怀旧联系在心理学文献中有充分记录。例如，新鲜出炉面包的香气即使在几十年未接触过它的人中也能引发强烈的情感反应。神经科学家将这种现象归因于嗅球与负责情感和记忆的边缘系统之间的直接解剖连接。这一联系解释了为什么特定气味比任何其他感官刺激更有效地触发逼真的回忆。",
+      "最新研究还强调了视觉呈现的作用。实验研究表明，同一道菜以精致的视觉排列呈现时，被评为更美味的程度始终高于以朴素方式呈现。这一发现明显体现在当代烹饪学中对摆盘技术的日益重视。大脑并非被动接收感官数据，而是主动构建关于我们所吃食物的叙事，将视觉线索、期望和先前经验整合为统一的风味感知。",
+      "这项研究的意义超越了烹饪鉴赏。理解感官输入的整合方式可以为解决老年人群营养不良问题提供策略——他们的嗅觉功能衰退往往导致食欲减弱。它还可能指导植物基替代品中增强风味特征的开发，帮助使可持续食品选择对习惯于传统动物产品的消费者更具吸引力。",
+      "归根结底，风味的科学揭示了进食并非简单的机械过程，而是深刻的认知过程。每顿饭都是生物学与文化之间的协商，是先天偏好与习得联想之间的对话。当我们品味味觉、香气和记忆的复杂交织时，我们正参与着人脑所能构建的最错综复杂的感官体验之一。理解这一过程不仅丰富了对食物的欣赏，也加深了对人类心智本身的理解。",
+    ],
+  },
+  {
+    id: 3,
+    title: "Keeping Time: The Enduring Craft of Mechanical Horology",
+    titleZh: "守望时间：机械钟表工艺的持久传承",
+    genre: "History & Technology",
+    genreIcon: "⚙️",
+    author: "— IELTS Academic Reading Practice",
+    vocabulary: [
+      { word: "artisan",     forms: ["artisan","artisans"], phonetic: "/ˈɑːtɪzən/",    pos: "n.",    meaning: "工匠，手艺人" },
+      { word: "contemporary", forms: ["contemporary"], phonetic: "/kənˈtempərəri/", pos: "adj.", meaning: "当代的" },
+      { word: "diminish",    forms: ["diminish","diminished","diminishing"], phonetic: "/dɪˈmɪnɪʃ/", pos: "v.", meaning: "减少，减弱" },
+      { word: "enchant",     forms: ["enchant","enchanted","enchanting"], phonetic: "/ɪnˈtʃɑːnt/", pos: "v.", meaning: "使着迷" },
+      { word: "intricate",   forms: ["intricate"],       phonetic: "/ˈɪntrɪkət/",  pos: "adj.",  meaning: "错综复杂的" },
+      { word: "legacy",      forms: ["legacy"],          phonetic: "/ˈleɡəsi/",    pos: "n.",    meaning: "遗产，遗留" },
+      { word: "mechanism",   forms: ["mechanism","mechanisms"], phonetic: "/ˈmekənɪzəm/", pos: "n.", meaning: "机制，机械装置" },
+      { word: "meticulous",  forms: ["meticulous"],      phonetic: "/məˈtɪkjələs/", pos: "adj.",  meaning: "一丝不苟的" },
+      { word: "nostalgia",   forms: ["nostalgia","nostalgic"], phonetic: "/nɒˈstældʒə/", pos: "n.", meaning: "怀旧，乡愁" },
+      { word: "obsolete",    forms: ["obsolete"],        phonetic: "/ˈɒbsəliːt/",   pos: "adj.",  meaning: "废弃的，过时的" },
+      { word: "perpetual",   forms: ["perpetual"],       phonetic: "/pəˈpetʃuəl/",  pos: "adj.",  meaning: "永久的，持续的" },
+      { word: "profound",    forms: ["profound"],        phonetic: "/prəˈfaʊnd/",   pos: "adj.",  meaning: "深刻的，深远的" },
+      { word: "sustain",     forms: ["sustain","sustained","sustainable","sustainability"], phonetic: "/səˈsteɪn/", pos: "v.", meaning: "维持，支撑" },
+    ],
+    paragraphs: [
+      "In an era dominated by digital devices that synchronize time automatically via satellite signals, the craft of mechanical horology — the art and science of making clocks and watches by hand — might seem utterly obsolete. Yet contrary to expectations, the demand for handcrafted mechanical timepieces has not diminished; in some segments of the market, it has actually increased. Understanding why this ancient craft persists in a contemporary digital world reveals a fascinating interplay between technology, culture, and human psychology.",
+      "The history of mechanical timekeeping stretches back to the thirteenth century, when the first weight-driven clocks appeared in European monasteries. These early mechanisms were crude by modern standards, relying on escapement systems that lost several minutes per day. Over subsequent centuries, however, the craft evolved dramatically. The invention of the spring-driven clock in the fifteenth century, followed by the development of the pendulum clock in the seventeenth, dramatically improved accuracy. Each advance required artisans of extraordinary skill to design, assemble, and calibrate the intricate networks of gears, springs, and levers that comprised a working timepiece.",
+      "The meticulous nature of this work cannot be overstated. A single high-quality pocket watch from the eighteenth century might contain over three hundred individual components, each fabricated and adjusted by hand. The tolerances required were extraordinary — gear teeth had to mesh with gaps measured in fractions of a millimetre. The perpetual motion of a well-regulated escapement depended on the precise balance of forces that only a master artisan could achieve. These skills were transmitted through apprenticeships lasting years, forming a legacy of craft knowledge that sustained entire communities in regions such as the Jura Mountains of Switzerland.",
+      "The transition to industrial production in the nineteenth century threatened to render handcrafted horology obsolete. Factories could produce watches faster and cheaper, with interchangeable parts eliminating the need for individual adjustment. Yet even as mass production diminished the economic role of the individual artisan, a countervailing force emerged: nostalgia for the handmade object. Collectors and enthusiasts began to value watches not merely as timekeeping instruments but as works of art — objects that enchanted through their mechanical complexity and the human story embedded in each component.",
+      "In the contemporary luxury market, mechanical watches occupy a position that digital devices cannot replicate. The tactile pleasure of winding a crown, the visual fascination of watching gears turn through a transparent caseback, the audible reassurance of a ticking escapement — these experiences engage the senses in ways that a screen displaying digits never can. Psychological research has suggested that such tangible interactions with intricate mechanisms can foster a profound sense of connection between the user and the object, a relationship that purely functional devices rarely inspire.",
+      "The sustainability question presents an interesting paradox. Mechanical watches, unlike smartphones, do not require batteries, circuit boards, or rare earth minerals. A well-maintained mechanical timepiece can sustain accurate timekeeping for centuries — indeed, many eighteenth-century watches still function today. This longevity stands in stark contrast to the average digital device, which is typically discarded after three to five years. From a sustainability perspective, the mechanical watch represents a model of durability that contemporary consumer electronics have largely abandoned.",
+      "What ultimately sustains the craft of mechanical horology, however, is not merely nostalgia or sustainability arguments. It is the enduring human fascination with the idea that time — that abstract, invisible dimension — can be measured and rendered tangible through the movement of physical gears. The mechanical watch remains, in essence, a philosophical instrument: a perpetual reminder that our lives are bounded by time, and that measuring it with care is itself a form of respect. As long as this profound connection resonates with human consciousness, the artisan's workshop will continue to occupy a place in our technological world.",
+    ],
+    translation: [
+      "在一个由通过卫星信号自动同步时间的数字设备主导的时代，机械钟表工艺——手工制作钟表的艺术与科学——似乎已完全过时。然而与预期相反，手工机械钟表的需求并未减少；在某些市场细分中，它实际上有所增长。理解这项古老工艺为何在当代数字世界中持续存在，揭示了技术、文化和人类心理之间迷人的互动。",
+      "机械计时历史可追溯至十三世纪，当时第一批重力驱动钟表出现在欧洲修道院。这些早期机制按现代标准来看十分粗糙，依赖每天会损失数分钟的擒纵系统。然而在随后的几个世纪中，这门工艺取得了戏剧性进步。十五世纪弹簧驱动钟表的发明，随后十七世纪摆钟的发展，大幅提高了精度。每一项进步都需要技艺超群的工匠来设计、组装和校准构成工作钟表的齿轮、弹簧和杠杆的错综复杂的网络。",
+      "这项工作一丝不苟的特性不容低估。一只十八世纪的高品质怀表可能包含三百多个独立部件，每件都由手工制造和调整。所需的公差极为严格——齿轮齿必须以不到一毫米的间隙啮合。良好调节的擒纵机构的持续运动取决于只有大师级工匠才能实现的力的精确平衡。这些技能通过长达数年的学徒制传承，形成了一项工艺知识遗产，在瑞士汝拉山区等地支撑了整个社区。",
+      "十九世纪向工业生产的转型威胁要让手工钟表工艺废弃。工厂可以更快更便宜地生产钟表，可互换零件消除了个别调整的需要。然而，即使大规模生产减少了个体工匠的经济角色，一股反向力量也出现了：对手工制品的怀旧。收藏家和爱好者开始不仅将钟表视为计时仪器，更视为艺术作品——通过其机械复杂性以及嵌入每个组件的人类故事而令人着迷的对象。",
+      "在当代奢侈品市场中，机械钟表占据着数字设备无法复制的地位。上链表冠的触觉愉悦、透过透明后盖观看齿轮转动的视觉迷恋、擒纵机构滴答声的听觉安慰——这些体验以屏幕显示数字永远无法的方式调动着感官。心理学研究表明，与复杂机制的此类具体互动可以培养用户与物品之间深刻的联系感——纯功能性设备很少能激发这种关系。",
+      "可持续性问题呈现了一个有趣的悖论。机械钟表不像智能手机那样需要电池、电路板或稀土矿物。维护良好的机械钟表可以维持数世纪的精确计时——事实上，许多十八世纪的钟表至今仍在运行。这种使用寿命与平均数字设备形成鲜明对比，后者通常在三到五年后被丢弃。从可持续性角度来看，机械钟表代表了一种当代消费电子产品已基本放弃的耐用性模式。",
+      "然而最终维持机械钟表工艺的不仅仅是怀旧或可持续性论证。它是人类对时间——那抽象的、看不见的维度——可以通过物理齿轮的运动被测量并变得可触这一理念的持久迷恋。机械钟表本质上仍是一件哲学仪器：持续提醒我们生命受时间约束，谨慎计量时间本身就是一种尊重。只要这种深刻的联系在人类意识中回响，工匠的工作室就将继续在我们的技术世界中占据一席之地。",
+    ],
+  },
+  {
+    id: 4,
+    title: "The Urban Forest: Ancient Trees and the Ecology of Modern Cities",
+    titleZh: "城市森林：古树与现代城市的生态学",
+    genre: "Environment & Ecology",
+    genreIcon: "🌳",
+    author: "— IELTS Academic Reading Practice",
+    vocabulary: [
+      { word: "canopy",      forms: ["canopy"],        phonetic: "/ˈkænəpi/",    pos: "n.",    meaning: "树冠层，遮篷" },
+      { word: "cherish",     forms: ["cherish","cherished"], phonetic: "/ˈtʃerɪʃ/", pos: "v.", meaning: "珍爱，珍惜" },
+      { word: "diminish",    forms: ["diminish","diminished","diminishing"], phonetic: "/dɪˈmɪnɪʃ/", pos: "v.", meaning: "减少，减弱" },
+      { word: "ecological",  forms: ["ecological","ecology","ecologist"], phonetic: "/ˌekəˈlɒdʒɪkl/", pos: "adj.", meaning: "生态的" },
+      { word: "flourish",    forms: ["flourish","flourishing","flourished"], phonetic: "/ˈflʌrɪʃ/", pos: "v.", meaning: "繁荣，茂盛" },
+      { word: "habitat",     forms: ["habitat","habitats"], phonetic: "/ˈhæbɪtæt/", pos: "n.", meaning: "栖息地" },
+      { word: "profound",    forms: ["profound"],       phonetic: "/prəˈfaʊnd/",  pos: "adj.",  meaning: "深刻的，深远的" },
+      { word: "resilient",   forms: ["resilient","resilience"], phonetic: "/rɪˈzɪliənt/", pos: "adj.", meaning: "有弹性的，坚韧的" },
+      { word: "serene",      forms: ["serene"],        phonetic: "/səˈriːn/",    pos: "adj.",  meaning: "宁静的" },
+      { word: "tranquil",    forms: ["tranquil","tranquility"], phonetic: "/ˈtræŋkwɪl/", pos: "adj.", meaning: "安静的，平和的" },
+      { word: "vibrant",     forms: ["vibrant"],       phonetic: "/ˈvaɪbrənt/",   pos: "adj.",  meaning: "充满活力的" },
+      { word: "vivid",       forms: ["vivid"],         phonetic: "/ˈvɪvɪd/",     pos: "adj.",  meaning: "生动的，逼真的" },
+    ],
+    paragraphs: [
+      "In the rapid expansion of modern cities, trees are often regarded as decorative elements — pleasant additions to streets and parks, but essentially expendable when land is needed for housing or infrastructure. This perspective, however, fails to appreciate the profound ecological and psychological roles that urban trees, particularly mature and ancient specimens, play in sustaining the health of both the environment and the human populations that inhabit it.",
+      "The canopy of a mature tree is far more than a visual amenity. Research in urban ecology has demonstrated that a single large oak can intercept up to twenty thousand litres of rainfall annually, reducing the burden on municipal drainage systems and diminishing the risk of surface flooding. Its leaves filter particulate matter from the air, absorbing pollutants that would otherwise penetrate residential buildings. Its root systems stabilize soil, preventing erosion that can undermine foundations of nearby structures. In ecological terms, an ancient tree constitutes a habitat for hundreds of species — insects, birds, fungi, and microorganisms — many of which cannot flourish in the simplified environments typical of urban landscaping.",
+      "The thermal benefits of urban trees are equally significant. Cities experience what climatologists term the 'urban heat island effect' — a phenomenon in which built-up areas retain heat more effectively than surrounding rural land, resulting in temperatures several degrees higher. The canopy provided by mature trees can reduce ambient temperatures by as much as five degrees Celsius through shading and evapotranspiration, a process by which water evaporates from leaf surfaces, cooling the surrounding air. In cities where summer heat poses serious health risks, particularly to elderly and vulnerable populations, this cooling effect is not merely beneficial; it is vital.",
+      "Beyond the measurable environmental contributions, ancient trees hold a psychological significance that researchers are only beginning to quantify. Studies have consistently shown that access to green spaces with mature trees reduces cortisol levels, diminishes symptoms of anxiety and depression, and improves cognitive function in both children and adults. The tranquil atmosphere created by a grove of ancient trees — the filtered light, the rustling leaves, the sense of timelessness — offers a serene counterpoint to the relentless sensory stimulation of urban life. For many city residents, the presence of a cherished ancient tree provides a vivid connection to place and history that newer plantings cannot replicate.",
+      "Yet despite these benefits, ancient urban trees face escalating threats. Construction projects frequently damage root systems through soil compaction or trenching. Climate change introduces new stresses: drought, extreme heat events, and the spread of invasive pathogens that exploit weakened trees. In many cities, regulations protecting heritage trees are inadequate or poorly enforced, and the economic pressure to redevelop land often overrides ecological considerations. When an ancient tree is removed, the loss extends far beyond the individual specimen. The habitat it supported collapses, the cooling effect it provided vanishes, and the psychological anchor it represented for the community is severed.",
+      "Several cities have begun to adopt more resilient strategies. Melbourne's Urban Forest Strategy, for instance, assigns each significant tree a unique identification number and a publicly accessible online profile documenting its species, age, health, and ecological value. London's Tree Preservation Orders provide legal protection for specimens deemed of special amenity value. Singapore has integrated mature trees into the design of new developments, treating them as structural assets rather than obstacles to construction. These approaches recognize that an ancient tree is not merely a plant but a complex ecological and cultural system that has accumulated value over centuries.",
+      "The argument for preserving ancient urban trees is ultimately an argument about what kind of cities we wish to inhabit. A city that cherishes its mature trees is one that values ecological complexity, psychological well-being, and historical continuity alongside economic development. As urban populations continue to grow, the integration of ancient trees into planning frameworks will become not a luxury but a necessity — a fundamental component of creating cities that remain vibrant, healthy, and resilient in the face of environmental change.",
+    ],
+    translation: [
+      "在现代城市的快速扩张中，树木常被视为装饰元素——街道和公园中令人愉悦的点缀，但在需要土地用于住房或基础设施时基本上是可有可无的。然而这种观点未能认识到城市树木——尤其是成熟和古老的树木——在维持环境和居民健康方面所发挥的深刻生态和心理作用。",
+      "一棵成熟树的树冠远不仅是视觉美化。城市生态学研究表明，一棵大橡树每年可截留多达两万升雨水，减轻市政排水系统的负担并降低地表洪水风险。其叶片过滤空气中的颗粒物，吸收否则会渗入住宅建筑的污染物。其根系稳定土壤，防止可能削弱附近建筑基础的侵蚀。在生态学意义上，一棵古树构成了数百物种的栖息地——昆虫、鸟类、真菌和微生物——其中许多无法在城市景观典型简化环境中繁荣生长。",
+      "城市树木的热效益同样显著。城市经历气候学家所称的'城市热岛效应'——建成区比周围乡村更有效地保留热量，导致温度高出数度。成熟树木提供的树冠可通过遮荫和蒸散作用——水分从叶面蒸发从而冷却周围空气——使环境温度降低多达五摄氏度。在夏季高温构成严重健康风险的城市中，尤其对老年人及脆弱人群，这种冷却效果不仅有益，更是至关重要的。",
+      "超越可测量的环境贡献，古树还具有研究人员刚开始量化的心理意义。研究一致表明，接触有成熟树木的绿地可降低皮质醇水平、减少焦虑和抑郁症状，并改善儿童和成人的认知功能。一片古树林创造的安静氛围——过滤的光线、沙沙作响的树叶、永恒感——为城市生活的持续感官刺激提供了宁静的对照。对许多城市居民而言，一棵珍爱的古树提供了新种植无法复制的与地方和历史的生动联系。",
+      "然而尽管有这些益处，城市古树面临的威胁正在升级。建设项目频繁通过土壤压实或挖掘损害根系。气候变化引入了新的压力：干旱、极端高温事件和利用树木虚弱扩散的入侵病原体。在许多城市，保护遗产树木的规定不足或执行不力，土地再开发的经济压力往往压倒生态考量。当一棵古树被移除时，损失远超单个标本本身——它支撑的栖息地瓦解、它提供的冷却效果消失、它为社区提供的心理锚点被切断。",
+      "一些城市已开始采用更具韧性的策略。例如墨尔本的城市森林战略为每棵重要树木分配唯一编号和公开可访问的在线档案，记录其物种、年龄、健康状况和生态价值。伦敦的树木保护令为被认为具有特殊景观价值的标本提供法律保护。新加坡将成熟树木纳入新开发项目的设计中，将其视为结构性资产而非建筑障碍。这些方法认识到古树不仅是一株植物，而是经过数世纪积累价值的复杂生态和文化系统。",
+      "保护城市古树的论证归根结底是关于我们希望居住什么样的城市的论证。珍爱成熟树木的城市是在经济发展之外同时重视生态复杂性、心理健康和历史连续性的城市。随着城市人口持续增长，将古树纳入规划框架将不再是奢侈而是必需——创造在面对环境变化时保持充满活力、健康和韧性的城市的一个根本组成部分。",
+    ],
+  },
+  {
+    id: 5,
+    title: "The Psychology of Regret: What Neuroscience Reveals About Life's Alternatives",
+    titleZh: "后悔的心理学：神经科学揭示的人生替代选择",
+    genre: "Psychology & Neuroscience",
+    genreIcon: "🧠",
+    author: "— IELTS Academic Reading Practice",
+    vocabulary: [
+      { word: "alternate",   forms: ["alternate","alternating","alternatives"], phonetic: "/ɔːlˈtɜːnət/", pos: "adj.", meaning: "替代的，交替的" },
+      { word: "cognitive",   forms: ["cognitive","cognitively"], phonetic: "/ˈkɒɡnɪtɪv/", pos: "adj.", meaning: "认知的" },
+      { word: "diminish",    forms: ["diminish","diminished","diminishing"], phonetic: "/dɪˈmɪnɪʃ/", pos: "v.", meaning: "减少，减弱" },
+      { word: "endeavor",    forms: ["endeavour","endeavor"], phonetic: "/ɪnˈdevər/", pos: "n./v.", meaning: "努力，尽力" },
+      { word: "illuminate",  forms: ["illuminate","illuminated","illumination"], phonetic: "/ɪˈluːmɪneɪt/", pos: "v.", meaning: "照亮，阐明" },
+      { word: "infinite",    forms: ["infinite","infinitely"], phonetic: "/ˈɪnfɪnət/", pos: "adj.", meaning: "无限的" },
+      { word: "inevitable",  forms: ["inevitable"],        phonetic: "/ɪnˈevɪtəbl/",  pos: "adj.",  meaning: "不可避免的" },
+      { word: "profound",    forms: ["profound"],        phonetic: "/prəˈfaʊnd/",   pos: "adj.",  meaning: "深刻的" },
+      { word: "regret",      forms: ["regret","regrets"], phonetic: "/rɪˈɡret/",    pos: "n./v.",  meaning: "后悔，遗憾" },
+      { word: "solitary",    forms: ["solitary"],        phonetic: "/ˈsɒlɪtri/",   pos: "adj.",  meaning: "孤独的" },
+      { word: "threshold",   forms: ["threshold"],       phonetic: "/ˈθreʃhəʊld/", pos: "n.",    meaning: "门槛，起点" },
+      { word: "transform",   forms: ["transform","transformed","transformation"], phonetic: "/trænsˈfɔːm/", pos: "v.", meaning: "转变，变革" },
+      { word: "vanish",      forms: ["vanish","vanished","vanishing"], phonetic: "/ˈvænɪʃ/", pos: "v.", meaning: "消失" },
+    ],
+    paragraphs: [
+      "Regret is among the most powerful and persistent of human emotions. Unlike fleeting disappointment, regret involves a cognitive comparison between the reality one inhabits and an alternate reality that might have been — a comparison that can illuminate the gap between what is and what could have been. Recent advances in neuroscience and psychology have transformed our understanding of this emotion, revealing it not merely as a source of distress but as a sophisticated cognitive mechanism that, properly understood, can serve as a guide to more informed decision-making.",
+      "Neuroscientific research has identified several brain regions that activate specifically during experiences of regret. The orbitofrontal cortex, responsible for evaluating the expected value of choices, shows heightened activity when individuals compare outcomes with those of rejected alternatives. The anterior cingulate cortex, involved in monitoring conflicts between intended and actual outcomes, also responds strongly. These findings suggest that regret is not an irrational overlay on rational thought but an inevitable component of the decision-making process itself — one that functions to adjust future behaviour based on past outcomes.",
+      "The distinction between 'regrets of action' and 'regrets of inaction' has proven particularly significant. Studies conducted over extended timeframes consistently demonstrate that while people initially regret actions that produced negative outcomes more intensely, this pattern reverses over time. In the long term, regrets of inaction — the paths not taken, the opportunities not pursued — tend to diminish less and persist more profoundly. This temporal asymmetry suggests that the human mind weights the infinite possibilities of what might have been more heavily than the concrete consequences of what was actually done.",
+      "Cultural factors substantially influence the experience and expression of regret. In societies that emphasize collective responsibility, regret is frequently experienced in relation to social obligations — failing to support family, neglecting communal duties. In more individualistic cultures, regret centres more on personal achievement thresholds — career choices not made, relationships not pursued. These differences are not merely superficial; they reflect deep cognitive frameworks that determine which alternate futures are most salient to the individual, and consequently which regrets are most likely to arise.",
+      "The therapeutic implications of this research are considerable. Cognitive behavioural approaches that teach individuals to reframe regret — viewing it not as evidence of personal failure but as information about values and priorities — have shown promising results. By understanding that regret inevitably accompanies any meaningful choice (since choosing one path always means abandoning another), individuals can learn to accept it as a natural consequence of a life lived with intention, rather than endeavouring to eliminate it entirely.",
+      "Perhaps the most profound insight offered by the neuroscience of regret is that the emotion serves a transformative function. The painful comparison between actual and alternate outcomes motivates behavioural adjustment: the student who regrets inadequate preparation studies more diligently; the professional who regrets a missed opportunity becomes more attentive to future prospects. In this sense, regret operates as an internal feedback mechanism — one that, when properly channelled, can transform past disappointment into future wisdom.",
+      "The challenge, of course, lies in preventing regret from becoming a solitary obsession rather than a constructive signal. Excessive rumination on past choices can paralyse decision-making, leading individuals to avoid new choices altogether in an attempt to eliminate future regret. This defensive strategy, however, merely substitutes one form of regret for another: the inevitable regret of inaction. The most resilient individuals, research suggests, are those who learn to regard regret as a temporary visitor rather than a permanent resident — an emotion that vanishes once its lesson has been absorbed.",
+      "In conclusion, the psychology of regret reveals a dimension of human cognition that is both more complex and more functional than everyday assumptions suggest. It is not a weakness to be eradicated but a capacity to be understood — one that illuminates the values we cherish, the priorities we hold, and the futures we still have the power to transform.",
+    ],
+    translation: [
+      "后悔是人类最强烈且最持久的情感之一。与短暂的失望不同，后悔涉及对一个人所处的现实与可能存在的替代现实之间的认知比较——这一比较可以阐明现实与可能之间的差距。神经科学和心理学的新近进展变革了我们对这一情感的理解，揭示它不仅是痛苦的来源，更是一种精密的认知机制——如果加以理解，可以成为更明智决策的指南。",
+      "神经科学研究已确定在后悔体验期间特异性激活的几个脑区。负责评估选择预期价值的眶额皮层，在个体比较结果与被拒绝的替代选择结果时显示增强活动。参与监测预期与实际结果之间冲突的前扣带皮层也强烈响应。这些发现表明后悔不是对理性思维的非理性叠加，而是决策过程本身的必然组成部分——其功能是基于过去结果调整未来行为。",
+      "'行动的后悔'与'不行动的后悔'之间的区别已被证明特别重要。在较长时间框架内进行的研究一致表明，虽然人们最初更强烈地后悔产生负面结果的行动，但这一模式随时间逆转。长期来看，不行动的后悔——未走的路、未追的机会——往往减弱得更少且持续得更深刻。这种时间不对称性表明人脑将未实现的可能性的无限潜力看得比实际行为的具体后果更重。",
+      "文化因素极大地影响后悔的体验和表达。在强调集体责任的社会中，后悔常与社会义务相关——未能支持家庭、忽视社区职责。在更个人主义的文化中，后悔更多围绕个人成就门槛——未做的职业选择、未追求的关系。这些差异不仅表面；它们反映深层的认知框架，决定哪些替代未来对个体最显著，因此哪些后悔最可能出现。",
+      "这项研究的治疗意义相当可观。教会个体重新框架后悔——将其视为关于价值和优先级的信息而非个人失败的证据——的认知行为方法已显示有前景的结果。通过理解后悔必然伴随任何有意义的选择（因为选择一条路总是意味着放弃另一条），个体可以学会将其作为有意生活的自然结果来接受，而非试图完全消除它。",
+      "后悔神经科学提供的最深刻洞见也许是这一情感具有变革性功能。实际结果与替代结果之间的痛苦比较推动行为调整：后悔准备不足的学生更勤奋学习；后悔错过机会的职业人士更关注未来前景。从这个意义上说，后悔作为一种内部反馈机制运作——如果加以恰当引导，可以将过去的失望转化为未来的智慧。",
+      "当然，挑战在于防止后悔成为孤独的执念而非建设性的信号。对过去选择的过度沉思可能使决策瘫痪，导致个体完全回避新选择以试图消除未来后悔。然而这种防御策略只是用一种形式的后悔替代另一种：不行动的必然后悔。研究表明最具韧性的个体是那些学会将后悔视为暂时访客而非永久居民的人——一旦吸取教训便消失的情感。",
+      "总之，后悔的心理学揭示了人类认知的一个维度——它比日常假设更复杂且更具功能性。它不是要根除的弱点而是要理解的能力——照亮我们珍爱的价值、持有的优先级、以及我们仍有力量去变革的未来。",
+    ],
+  },
+  {
+    id: 6,
+    title: "Chasing the Aurora: Arctic Tourism and the Ethics of Wilderness",
+    titleZh: "追逐极光：北极旅游与荒野伦理",
+    genre: "Environment & Geography",
+    genreIcon: "✨",
+    author: "— IELTS Academic Reading Practice",
+    vocabulary: [
+      { word: "arduous",     forms: ["arduous"],       phonetic: "/ˈɑːdjuəs/",   pos: "adj.",  meaning: "艰巨的，费力的" },
+      { word: "breathtaking", forms: ["breathtaking"], phonetic: "/ˈbreθteɪkɪŋ/",pos: "adj.",  meaning: "令人叹为观止的" },
+      { word: "celestial",   forms: ["celestial"],     phonetic: "/səˈlestʃəl/",  pos: "adj.",  meaning: "天空的，天体的" },
+      { word: "diminish",    forms: ["diminish","diminished","diminishing"], phonetic: "/dɪˈmɪnɪʃ/", pos: "v.", meaning: "减少，减弱" },
+      { word: "ecological",  forms: ["ecological","ecology"], phonetic: "/ˌekəˈlɒdʒɪkl/", pos: "adj.", meaning: "生态的" },
+      { word: "expedition",  forms: ["expedition","expeditions"], phonetic: "/ˌekspəˈdɪʃn/", pos: "n.", meaning: "探险，远征" },
+      { word: "profound",    forms: ["profound"],       phonetic: "/prəˈfaʊnd/",  pos: "adj.",  meaning: "深刻的，深远的" },
+      { word: "pristine",    forms: ["pristine"],       phonetic: "/ˈprɪstiːn/",   pos: "adj.",  meaning: "原始的，崭新的" },
+      { word: "resilient",   forms: ["resilient","resilience"], phonetic: "/rɪˈzɪliənt/", pos: "adj.", meaning: "有弹性的，坚韧的" },
+      { word: "spectacle",   forms: ["spectacle","spectacles"], phonetic: "/ˈspektəkl/", pos: "n.", meaning: "壮观，奇观" },
+      { word: "sustainable", forms: ["sustainable","sustainability"], phonetic: "/səˈsteɪnəbl/", pos: "adj.", meaning: "可持续的" },
+      { word: "vast",        forms: ["vast"],          phonetic: "/vɑːst/",      pos: "adj.",  meaning: "广阔的，巨大的" },
+    ],
+    paragraphs: [
+      "In recent decades, the Arctic has emerged as one of the most sought-after destinations for adventure tourism. The spectacle of the aurora borealis — the celestial display of green and violet light that dances across the polar sky — has attracted an increasing number of visitors willing to undertake arduous journeys to remote latitudes. This growth, while economically beneficial for northern communities, raises ecological and ethical questions that are becoming increasingly difficult to ignore.",
+      "The aurora borealis occurs when charged particles emitted by the sun interact with gases in the Earth's upper atmosphere, producing luminous curtains of colour that illuminate the darkness of polar nights. The phenomenon is most frequently observed between sixty-five and seventy-five degrees north latitude, encompassing regions of Norway, Iceland, Finland, Canada, and Russia. Its visual impact is breathtaking: vast ribbons of phosphorescent green, shifting to violet and occasionally to rare red, appear to flow across the sky with a fluidity that no photograph can adequately capture.",
+      "For indigenous communities of the Arctic, the aurora has long held profound cultural and spiritual significance. The Sámi people of northern Scandinavia traditionally regarded the lights as the energies of departed ancestors, moving across the celestial pathway connecting the living world with the realm of spirits. To whistle beneath the aurora was considered dangerous — an act that might draw the lights down to earth. Such beliefs, while varying across cultures, consistently emphasize a relationship of reverence rather than conquest between human beings and this natural phenomenon.",
+      "The transformation of the aurora from a sacred encounter into a tourist spectacle has been rapid. Between 2010 and 2020, visitor numbers to Tromsø, Norway's primary aurora-viewing destination, increased by approximately three hundred percent. Similar growth has been recorded in Finnish Lapland and northern Iceland. Expeditions now range from modest bus tours to luxury glass-roofed lodges where guests can observe the lights from thermal comfort. The economic injection has been vital for communities whose traditional livelihoods — fishing, reindeer herding — have diminished under the pressures of modernization and climate change.",
+      "However, the consequences of this tourism boom are not uniformly positive. The pristine environments that draw visitors are precisely those most vulnerable to human disruption. Snowmobile traffic compacts snow layers, altering the thermal properties of the ground beneath and potentially damaging the fragile tundra vegetation. The construction of viewing infrastructure — roads, parking areas, elevated platforms — encroaches upon habitats that species such as the Arctic fox and reindeer depend upon during the harsh winter months. Light pollution from expanding settlements diminishes the very darkness that makes the aurora visible, creating a paradoxical situation where tourism threatens the spectacle it seeks to showcase.",
+      "The ethical dimension of aurora tourism extends beyond ecological concerns. The commercialization of a phenomenon that indigenous peoples regard as sacred raises questions about cultural appropriation and respect. When tourists arrive with expectations shaped by social media images — seeking not the experience itself but a photograph that replicates what they have already seen online — the aurora is reduced from a profound natural encounter to a commodity to be consumed and shared. The resilient cultural meanings that have sustained Arctic communities for millennia risk being diminished to marketing slogans.",
+      "Several northern destinations have begun to adopt more sustainable approaches. In Abisko, Sweden, the national park authority limits visitor numbers and requires guided groups to follow designated routes, minimizing ecological impact. In Finland, certain tour operators have partnered with Sámi communities to develop experiences that incorporate indigenous perspectives, ensuring that visitors encounter the aurora within a framework of cultural context rather than purely visual consumption. These models represent an endeavor to balance economic benefit with ecological and cultural preservation.",
+      "The challenge facing Arctic destinations is ultimately one of definition: what kind of relationship do we wish to cultivate with the world's remaining wildernesses? If the aurora is valued solely as a visual spectacle, its pursuit will continue to generate ecological degradation and cultural erosion. But if it is approached as a phenomenon that illuminates not only the sky but also our understanding of place, culture, and the limits of human intervention, then aurora tourism can become a model for how we might engage with the natural world more thoughtfully — a pursuit that remains breathtaking without diminishing the source of its wonder.",
+    ],
+    translation: [
+      "近几十年来，北极已成为探险旅游最受追捧的目的地之一。北极光——在极地天空中舞动的绿色和紫色光芒的天体奇观——吸引了越来越多愿意踏上艰苦旅程前往偏远纬度的游客。这种增长虽然对北方社区有经济效益，却引发了日益难以忽视的生态和伦理问题。",
+      "北极光产生于太阳发射的带电粒子与地球高层大气中的气体相互作用时，产生照亮极地夜黑暗的发光色幕。这一现象最常在北纬六十五至七十五度之间观察到，涵盖挪威、冰岛、芬兰、加拿大和俄罗斯的区域。其视觉冲击力令人叹为观止：广阔的磷光绿色飘带，转变为紫色偶尔为罕见红色，似乎以任何照片都无法充分捕捉的流动性横跨天空。",
+      "对于北极的原住民社区，极光长期以来具有深刻的文化和精神意义。北斯堪的纳维亚的萨米人传统上将这些光线视为已逝祖先的能量，沿着连接生者世界与灵界的天体通道移动。在极光下吹口哨被认为危险——可能将光线引至地面。此类信仰虽在不同文化中有所不同，但一致强调人与这一自然现象之间的敬畏而非征服关系。",
+      "极光从神圣邂逅转变为旅游奇观的速度很快。2010至2020年间，挪威主要极光观测地特罗姆瑟的游客数量增长了约百分之三百。芬兰拉普兰和北冰岛也记录了类似增长。探险范围从普通巴士游览到豪华玻璃屋顶旅馆，客人可在恒温舒适中观赏灯光。经济注入对于传统生计——渔业、驯鹿放牧——在现代化和气候变化压力下已减少的社区至关重要。",
+      "然而，旅游繁荣的后果并非全是积极的。吸引游客的原始环境恰恰是最易受人类干扰的。雪地摩托交通压实雪层，改变下方地面热属性，可能损害脆弱的苔原植被。观景基础设施建设——道路、停车区、高架平台——侵入了北极狐和驯鹿在严酷冬季依赖的栖息地。扩张定居点的光污染削弱了使极光可见的黑暗本身，创造了旅游威胁其寻求展示的奇观的悖论局面。",
+      "极光旅游的伦理维度超越生态关切。原住民视为神圣的现象的商业化引发了文化挪用和尊重的问题。当游客带着社交媒体图片塑造的期望到来——寻求的不是体验本身而是复制他们在线上已见照片——极光被从深刻的自然邂逅降为被消费和分享的商品。维系了北极社区数千年的韧性的文化意义面临被缩减为营销口号的风险。",
+      "几个北方目的地已开始采用更可持续的方法。在瑞典阿比斯库，国家公园管理局限制游客数量并要求导览团遵循指定路线，以最小化生态影响。在芬兰，某些旅游运营商与萨米社区合作开发融合原住民视角的体验，确保游客在文化语境而非纯视觉消费框架内邂逅极光。这些模式代表着平衡经济效益与生态和文化保护的努力。",
+      "北极目的地面临的挑战归根结底是一个定义问题：我们希望与世界剩余荒野培养什么样的关系？如果极光仅被视为视觉奇观，其追逐将继续产生生态退化和文化侵蚀。但如果它被理解为不仅照亮天空也照亮我们对地点、文化和人类干预限度的理解的现象，那么极光旅游可以成为我们如何更深思熟虑地与自然世界互动的模型——一种保持令人叹为观止但不减弱其奇观来源的追寻。",
+    ],
+  },
+];
+
+/* ================================================================
+   STATE
+   ================================================================ */
+let currentEssayIndex = 0;
+let currentPage = 'vocabulary';
+let learnedWords = new Set();
+let streak = 0;
+let lastStudyDate = '';
+let currentSliderPanel = 'en';
+
+// Audio state
+let audioState = {
+  playing: false,
+  speed: 1,
+  sentenceIdx: 0,
+  totalSentences: 0,
+  sentences: [],
+};
+let currentUtterance = null;
+
+const STORAGE_KEY = 'enghub_state_v2';
+
+/* ================================================================
+   UTILITIES
+   ================================================================ */
+function getDayOfYear() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  return Math.floor((now - start) / 86400000);
+}
+function formatDate() {
+  const now = new Date();
+  const m = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  const d = ['日','一','二','三','四','五','六'];
+  return `${now.getFullYear()}年${m[now.getMonth()]}${now.getDate()}日 周${d[now.getDay()]}`;
+}
+function formatDateShort() {
+  const now = new Date();
+  return `${now.getMonth()+1}/${now.getDate()}`;
+}
+
+function splitIntoSentences(text) {
+  // English: split on .!? followed by space or end
+  const matches = text.match(/[^.!?]+[.!?]+(?:\s|$)/g);
+  return matches ? matches.map(s => s.trim()) : [text.trim()];
+}
+
+function splitIntoZhSentences(text) {
+  const matches = text.match(/[^。！？]+[。！？]+/g);
+  return matches ? matches.map(s => s.trim()) : [text.trim()];
+}
+
+function getAlignedSentences(paragraphs, translations) {
+  const enAll = [];
+  const zhAll = [];
+  for (let i = 0; i < paragraphs.length; i++) {
+    const enParts = splitIntoSentences(paragraphs[i]);
+    const zhParts = translations[i] ? splitIntoZhSentences(translations[i]) : [];
+    for (let j = 0; j < enParts.length; j++) {
+      enAll.push(enParts[j]);
+      zhAll.push(zhParts[j] || '');
+    }
+  }
+  return { enAll, zhAll };
+}
+
+function findExampleWithTranslation(word, forms, enAll, zhAll) {
+  const allForms = forms || [word];
+  for (let i = 0; i < enAll.length; i++) {
+    for (const f of allForms) {
+      const regex = new RegExp(`\\b${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+      if (regex.test(enAll[i])) {
+        return { en: enAll[i], zh: zhAll[i] || '' };
+      }
+    }
+  }
+  return { en: '', zh: '' };
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function highlightVocabInText(text, vocabulary) {
+  const formMap = {};
+  for (const v of vocabulary) {
+    const forms = v.forms || [v.word];
+    for (const f of forms) { formMap[f.toLowerCase()] = v.word; }
+  }
+  return text.replace(/([A-Za-z']+)/g, (match) => {
+    const key = match.toLowerCase();
+    if (formMap[key]) return `<span class="vocab-word" data-word="${formMap[key]}">${match}</span>`;
+    return match;
+  });
+}
+
+function highlightZhVocabInText(text, vocabulary) {
+  // Highlight Chinese meanings in translation text
+  for (const v of vocabulary) {
+    if (v.meaning && text.includes(v.meaning.split(',')[0])) {
+      const firstPart = v.meaning.split(',')[0];
+      text = text.replace(firstPart, `<span class="zh-vocab-hl">${firstPart}</span>`);
+    }
+  }
+  return text;
+}
+
+function countWords(paragraphs) {
+  return paragraphs.join(' ').split(/\s+/).filter(Boolean).length;
+}
+function readingTime(wc) { return Math.max(1, Math.ceil(wc / 200)); }
+
+/* ================================================================
+   SPEECH — Single word
+   ================================================================ */
+function speak(word) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(word);
+  u.lang = 'en-US'; u.rate = 0.75; u.pitch = 1;
+  window.speechSynthesis.speak(u);
+}
+
+/* ================================================================
+   AUDIO PLAYER — Full essay reading
+   ================================================================ */
+function initAudioPlayer() {
+  const essay = essays[currentEssayIndex];
+  audioState.sentences = [];
+  for (const p of essay.paragraphs) {
+    const sents = splitIntoSentences(p);
+    for (const s of sents) {
+      if (s.trim()) audioState.sentences.push(s.trim());
+    }
+  }
+  audioState.totalSentences = audioState.sentences.length;
+  audioState.sentenceIdx = 0;
+  audioState.playing = false;
+  updateAudioUI();
+}
+
+function playEssay() {
+  if (!window.speechSynthesis) { alert('您的浏览器不支持语音朗读功能'); return; }
+  if (audioState.playing) { pauseEssay(); return; }
+
+  // Switch to English panel for audio
+  switchSliderPanel('en');
+
+  audioState.playing = true;
+  updateAudioUI();
+  readNextSentence();
+}
+
+function readNextSentence() {
+  if (!audioState.playing) return;
+  if (audioState.sentenceIdx >= audioState.totalSentences) {
+    audioState.playing = false;
+    audioState.sentenceIdx = 0;
+    updateAudioUI();
+    clearSentenceHighlight();
+    return;
+  }
+
+  const text = audioState.sentences[audioState.sentenceIdx];
+  currentUtterance = new SpeechSynthesisUtterance(text);
+  currentUtterance.lang = 'en-US';
+  currentUtterance.rate = audioState.speed;
+  currentUtterance.pitch = 1;
+
+  highlightReadingSentence(audioState.sentenceIdx);
+  updateAudioProgress();
+
+  currentUtterance.onend = () => {
+    audioState.sentenceIdx++;
+    updateAudioProgress();
+    readNextSentence();
+  };
+  currentUtterance.onerror = () => {
+    audioState.sentenceIdx++;
+    readNextSentence();
+  };
+
+  window.speechSynthesis.speak(currentUtterance);
+}
+
+function pauseEssay() {
+  audioState.playing = false;
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  clearSentenceHighlight();
+  updateAudioUI();
+}
+
+function setSpeed(speed) {
+  audioState.speed = speed;
+  document.querySelectorAll('.speed-btn').forEach(b => {
+    b.classList.toggle('active', parseFloat(b.dataset.speed) === speed);
+  });
+  if (audioState.playing) {
+    // Restart current sentence at new speed
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    readNextSentence();
+  }
+}
+
+function highlightReadingSentence(idx) {
+  clearSentenceHighlight();
+  const el = document.querySelector(`.essay-sentence[data-idx="${idx}"]`);
+  if (el) {
+    el.classList.add('reading');
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+function clearSentenceHighlight() {
+  document.querySelectorAll('.essay-sentence.reading').forEach(s => s.classList.remove('reading'));
+}
+
+function updateAudioUI() {
+  const btn = document.getElementById('audio-play-btn');
+  btn.textContent = audioState.playing ? '⏸' : '▶';
+  btn.classList.toggle('playing', audioState.playing);
+
+  const status = document.getElementById('audio-status');
+  if (audioState.playing) {
+    status.innerHTML = `正在朗读 <strong>${audioState.sentenceIdx + 1}</strong> / ${audioState.totalSentences} 句`;
+  } else if (audioState.sentenceIdx > 0 && audioState.sentenceIdx >= audioState.totalSentences) {
+    status.textContent = '朗读完毕';
+  } else {
+    status.textContent = '点击播放全文朗读';
+  }
+}
+
+function updateAudioProgress() {
+  const pct = audioState.totalSentences > 0
+    ? (audioState.sentenceIdx / audioState.totalSentences * 100)
+    : 0;
+  document.getElementById('audio-progress-fill').style.width = pct + '%';
+}
+
+/* ================================================================
+   STORAGE
+   ================================================================ */
+function saveState() {
+  const today = new Date().toISOString().slice(0, 10);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    learnedWords: [...learnedWords],
+    streak, lastStudyDate: lastStudyDate, today,
+    currentEssayIndex,
+  }));
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) { streak = 1; lastStudyDate = new Date().toISOString().slice(0, 10); return; }
+    const data = JSON.parse(raw);
+    learnedWords = new Set(data.learnedWords || []);
+    const today = new Date().toISOString().slice(0, 10);
+    if (data.lastStudyDate !== today) {
+      const y = new Date(); y.setDate(y.getDate()-1);
+      streak = (data.lastStudyDate === y.toISOString().slice(0, 10)) ? (data.streak||0)+1 : 1;
+      lastStudyDate = today;
+    } else { streak = data.streak || 1; lastStudyDate = today; }
+    currentEssayIndex = data.currentEssayIndex || 0;
+  } catch(e) { streak = 1; lastStudyDate = new Date().toISOString().slice(0, 10); }
+}
+
+/* ================================================================
+   RENDER: Vocabulary Page
+   ================================================================ */
+function renderVocabulary() {
+  const essay = essays[currentEssayIndex];
+  const vocab = essay.vocabulary;
+  const { enAll, zhAll } = getAlignedSentences(essay.paragraphs, essay.translation);
+  const list = document.getElementById('vocab-list');
+  list.innerHTML = '';
+
+  document.getElementById('total-count').textContent = vocab.length;
+  document.getElementById('nav-vocab-count').textContent = vocab.length;
+
+  vocab.forEach((v, i) => {
+    const key = `${essay.id}:${v.word}`;
+    const isLearned = learnedWords.has(key);
+    const ex = findExampleWithTranslation(v.word, v.forms, enAll, zhAll);
+    const exEnHtml = ex.en ? highlightVocabInText(escapeHtml(ex.en), [v]) : '';
+
+    const card = document.createElement('div');
+    card.className = 'vocab-card' + (isLearned ? ' learned' : '');
+    card.dataset.word = v.word;
+    card.style.animation = `fadeIn 0.3s ease ${i * 0.05}s both`;
+
+    card.innerHTML = `
+      <div class="vocab-card-head">
+        <div class="vocab-word-main">
+          <div class="vocab-word">${escapeHtml(v.word)}</div>
+          <div class="vocab-phonetic">${escapeHtml(v.phonetic)}</div>
+          <span class="vocab-pos">${escapeHtml(v.pos)}</span>
+        </div>
+        <button class="speak-btn" data-speak="${escapeHtml(v.word)}" aria-label="发音">🔊</button>
+      </div>
+      <div class="vocab-meaning">${escapeHtml(v.meaning)}</div>
+      ${exEnHtml ? `
+      <div class="vocab-example-wrap">
+        <div class="vocab-example">${exEnHtml}</div>
+        ${ex.zh ? `<div class="vocab-example-zh">${escapeHtml(ex.zh)}</div>` : ''}
+      </div>` : ''}
+      <div class="vocab-card-foot">
+        <button class="learn-toggle ${isLearned?'active':''}" data-toggle="${escapeHtml(v.word)}">
+          <span>${isLearned?'✅':'⬜'}</span> ${isLearned?'已掌握':'标记已掌握'}
+        </button>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+  updateProgress();
+}
+
+function updateProgress() {
+  const essay = essays[currentEssayIndex];
+  const vocab = essay.vocabulary;
+  let lc = 0;
+  for (const v of vocab) if (learnedWords.has(`${essay.id}:${v.word}`)) lc++;
+  const pct = vocab.length > 0 ? Math.round(lc/vocab.length*100) : 0;
+
+  document.getElementById('vocab-progress-fill').style.width = pct + '%';
+  const circ = 2 * Math.PI * 20;
+  document.getElementById('progress-circle').style.strokeDasharray = circ;
+  document.getElementById('progress-circle').style.strokeDashoffset = circ - (pct/100)*circ;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-detail').textContent = `${lc} / ${vocab.length} 已掌握`;
+  document.getElementById('streak-days').textContent = streak;
+
+  const banner = document.getElementById('complete-banner');
+  banner.classList.toggle('show', lc === vocab.length && vocab.length > 0);
+}
+
+/* ================================================================
+   RENDER: Essay Page
+   ================================================================ */
+function renderEssay() {
+  const essay = essays[currentEssayIndex];
+
+  document.getElementById('essay-genre').textContent = `${essay.genreIcon} ${essay.genre}`;
+  document.getElementById('essay-title').textContent = essay.title;
+  document.getElementById('essay-author').textContent = essay.author;
+  document.getElementById('essay-title-zh').textContent = essay.titleZh;
+
+  const wc = countWords(essay.paragraphs);
+  document.getElementById('essay-wordcount').textContent = `📊 ${wc} words`;
+  document.getElementById('essay-readtime').textContent = `⏱ ~${readingTime(wc)} min`;
+
+  // Render English body with sentence markers for audio highlighting
+  const body = document.getElementById('essay-body');
+  body.innerHTML = '';
+  let sentIdx = 0;
+  for (const p of essay.paragraphs) {
+    const div = document.createElement('p');
+    const sents = splitIntoSentences(p);
+    let html = '';
+    for (const s of sents) {
+      const trimmed = s.trim();
+      if (trimmed) {
+        html += `<span class="essay-sentence" data-idx="${sentIdx}">${highlightVocabInText(escapeHtml(trimmed), essay.vocabulary)}</span> `;
+        sentIdx++;
+      }
+    }
+    div.innerHTML = html;
+    body.appendChild(div);
+  }
+
+  // Render Chinese translation body
+  const zhBody = document.getElementById('essay-body-zh');
+  zhBody.innerHTML = '';
+  for (const p of essay.translation) {
+    const div = document.createElement('p');
+    div.textContent = p;
+    zhBody.appendChild(div);
+  }
+
+  // Reset audio player
+  initAudioPlayer();
+  // Reset slider to English
+  switchSliderPanel('en');
+}
+
+/* ================================================================
+   SLIDER / SWIPE
+   ================================================================ */
+function switchSliderPanel(panel) {
+  currentSliderPanel = panel;
+  const slider = document.getElementById('essay-slider');
+  if (panel === 'zh') {
+    slider.style.transform = 'translateX(-100%)';
+  } else {
+    slider.style.transform = 'translateX(0)';
+  }
+  // Update tabs
+  document.querySelectorAll('.essay-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.panel === panel);
+  });
+  // Pause audio if switching to Chinese
+  if (panel === 'zh' && audioState.playing) pauseEssay();
+}
+
+function setupSwipe() {
+  const wrap = document.getElementById('essay-slider-wrap');
+  let startX = 0, startY = 0, isSwiping = false;
+
+  wrap.addEventListener('touchstart', (e) => {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    isSwiping = false;
+  }, { passive: true });
+
+  wrap.addEventListener('touchmove', (e) => {
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 20) isSwiping = true;
+  }, { passive: true });
+
+  wrap.addEventListener('touchend', (e) => {
+    if (!isSwiping) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if (dx < -50 && currentSliderPanel === 'en') {
+      switchSliderPanel('zh');
+    } else if (dx > 50 && currentSliderPanel === 'zh') {
+      switchSliderPanel('en');
+    }
+  }, { passive: true });
+}
+
+/* ================================================================
+   NAVIGATION
+   ================================================================ */
+function navigateTo(page) {
+  currentPage = page;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector(`.nav-item[data-page="${page}"]`).classList.add('active');
+
+  const titles = {
+    vocabulary: { title: '今日词汇', subtitle: '精选雅思学术高频词汇' },
+    essay: { title: 'IELTS 阅读', subtitle: '学术风格短文 · 词汇实战应用' },
+  };
+  document.getElementById('page-title').textContent = titles[page].title;
+  document.getElementById('page-subtitle').textContent = titles[page].subtitle;
+
+  closeSidebar();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Init audio when entering essay page
+  if (page === 'essay') initAudioPlayer();
+  // Pause audio when leaving essay page
+  if (page !== 'essay' && audioState.playing) pauseEssay();
+}
+
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+/* ================================================================
+   WORD POPUP
+   ================================================================ */
+let popupWord = '';
+function showWordPopup(word) {
+  const essay = essays[currentEssayIndex];
+  const v = essay.vocabulary.find(x => x.word === word);
+  if (!v) return;
+  popupWord = word;
+  document.getElementById('popup-word').textContent = v.word;
+  document.getElementById('popup-phonetic').textContent = v.phonetic;
+  document.getElementById('popup-pos').textContent = v.pos;
+  document.getElementById('popup-meaning').textContent = v.meaning;
+  document.getElementById('word-popup').classList.add('show');
+}
+function closeWordPopup() {
+  document.getElementById('word-popup').classList.remove('show');
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+}
+
+/* ================================================================
+   SELECT ESSAY
+   ================================================================ */
+function selectTodayEssay() {
+  const day = getDayOfYear();
+  currentEssayIndex = day % essays.length;
+}
+function changeEssaySet() {
+  currentEssayIndex = (currentEssayIndex + 1) % essays.length;
+  renderVocabulary();
+  renderEssay();
+  saveState();
+}
+
+/* ================================================================
+   EVENT LISTENERS
+   ================================================================ */
+function setupEventListeners() {
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => navigateTo(item.dataset.page));
+  });
+  document.getElementById('menu-toggle').addEventListener('click', openSidebar);
+  document.getElementById('overlay').addEventListener('click', closeSidebar);
+
+  document.getElementById('change-set-btn').addEventListener('click', changeEssaySet);
+  document.getElementById('mark-all-btn').addEventListener('click', () => {
+    const essay = essays[currentEssayIndex];
+    for (const v of essay.vocabulary) learnedWords.add(`${essay.id}:${v.word}`);
+    saveState(); renderVocabulary();
+  });
+
+  // Vocabulary list delegation
+  document.getElementById('vocab-list').addEventListener('click', (e) => {
+    const speakBtn = e.target.closest('[data-speak]');
+    if (speakBtn) {
+      e.stopPropagation();
+      speak(speakBtn.dataset.speak);
+      speakBtn.classList.add('speaking');
+      setTimeout(() => speakBtn.classList.remove('speaking'), 800);
+      return;
+    }
+    const toggleBtn = e.target.closest('[data-toggle]');
+    if (toggleBtn) {
+      e.stopPropagation();
+      const word = toggleBtn.dataset.toggle;
+      const essay = essays[currentEssayIndex];
+      const key = `${essay.id}:${word}`;
+      if (learnedWords.has(key)) learnedWords.delete(key);
+      else learnedWords.add(key);
+      saveState(); renderVocabulary();
+      return;
+    }
+  });
+
+  // Essay body — vocab word click
+  document.getElementById('essay-body').addEventListener('click', (e) => {
+    const ws = e.target.closest('.vocab-word');
+    if (ws) showWordPopup(ws.dataset.word);
+  });
+
+  // Popup
+  document.getElementById('popup-close').addEventListener('click', closeWordPopup);
+  document.getElementById('word-popup').addEventListener('click', (e) => {
+    if (e.target.id === 'word-popup') closeWordPopup();
+  });
+  document.getElementById('popup-speak').addEventListener('click', () => { if (popupWord) speak(popupWord); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWordPopup(); });
+
+  // Audio player
+  document.getElementById('audio-play-btn').addEventListener('click', playEssay);
+  document.querySelectorAll('.speed-btn').forEach(btn => {
+    btn.addEventListener('click', () => setSpeed(parseFloat(btn.dataset.speed)));
+  });
+
+  // Slider tabs
+  document.querySelectorAll('.essay-tab').forEach(tab => {
+    tab.addEventListener('click', () => switchSliderPanel(tab.dataset.panel));
+  });
+
+  // Swipe
+  setupSwipe();
+}
+
+/* ================================================================
+   INIT
+   ================================================================ */
+function init() {
+  loadState();
+  selectTodayEssay();
+  setupEventListeners();
+  const dateStr = formatDate();
+  document.getElementById('date-chip').textContent = dateStr;
+  document.getElementById('m-date').textContent = formatDateShort();
+  renderVocabulary();
+  renderEssay();
+  saveState();
+}
+init();
+</script>
+</body>
+</html>
